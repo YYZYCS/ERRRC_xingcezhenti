@@ -1,0 +1,29 @@
+name: 自动同步原仓库
+
+on:
+  schedule:
+    # 每天北京时间 08:17 检查
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 同步ERRRC/xingcezhenti原仓库默认分支
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          DEFAULT_BRANCH=$(gh api "repos/$REPO" --jq '.default_branch')
+          gh api \
+            --method POST \
+            "repos/$REPO/merge-upstream" \
+            -f branch="$DEFAULT_BRANCH"
